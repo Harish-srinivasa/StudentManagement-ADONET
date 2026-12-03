@@ -1,0 +1,6 @@
+@ADO_HostAddress = http://localhost:5191
+
+GET {{ADO_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
