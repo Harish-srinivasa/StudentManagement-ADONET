@@ -13,5 +13,11 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.19" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.3" />
   </ItemGroup>
+	<ItemGroup>
+		<Compile Remove="ADO.Tests/**/*.cs" />
+		<Content Remove="ADO.Tests/**" />
+		<EmbeddedResource Remove="ADO.Tests/**" />
+		<None Remove="ADO.Tests/**" />
+	</ItemGroup>
 
 </Project>
