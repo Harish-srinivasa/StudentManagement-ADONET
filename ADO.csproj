@@ -19,5 +19,7 @@
 		<EmbeddedResource Remove="ADO.Tests/**" />
 		<None Remove="ADO.Tests/**" />
 	</ItemGroup>
-
+	<PropertyGroup>
+		<DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;frontend-tests/**</DefaultItemExcludes>
+	</PropertyGroup>
 </Project>
