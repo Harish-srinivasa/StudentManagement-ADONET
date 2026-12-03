@@ -53,7 +53,7 @@ namespace ADO.Controllers
                 {
                     return BadRequest(new
                     {
-                        message = "Registration failed"
+                        message = "Registration failed: Repository returned false"
                     });
                 }
 
@@ -70,11 +70,18 @@ namespace ADO.Controllers
                     message = "Email already registered"
                 });
             }
-            catch (Exception)
+            catch (SqlException ex)
             {
                 return StatusCode(500, new
                 {
-                    message = "Registration failed"
+                    message = "SQL Error: " + ex.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Registration Error: " + ex.Message
                 });
             }
         }
@@ -108,11 +115,18 @@ namespace ADO.Controllers
                     role = user.Designation
                 });
             }
-            catch (Exception)
+            catch (SqlException ex)
             {
                 return StatusCode(500, new
                 {
-                    message = "Login failed"
+                    message = "SQL Error: " + ex.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Login Error: " + ex.Message
                 });
             }
         }
