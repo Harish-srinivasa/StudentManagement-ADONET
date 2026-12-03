@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="studentApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="app.js"></script>
+</head>
+
+<body ng-controller="MainController">
+
+    <header>
+        <h2>Student Management System</h2>
+
+        <button ng-if="loggedIn" ng-click="logout()">
+            Logout
+        </button>
+    </header>
+
+    <main>
+
+        <div class="message"
+             ng-if="message"
+             ng-class="{'error': isError}">
+            {{message}}
+        </div>
+
+        <!-- LOGIN -->
+        <section class="auth-card"
+                 ng-if="!loggedIn && page === 'login'">
+
+            <h2>Login</h2>
+
+            <form ng-submit="login()">
+
+                <label>Email</label>
+                <input type="email"
+                       ng-model="loginData.email"
+                       required>
+
+                <label>Password</label>
+                <input type="password"
+                       ng-model="loginData.password"
+                       required>
+
+                <button type="submit">Login</button>
+
+            </form>
+
+            <p>
+                Don't have an account?
+                <a href="" ng-click="changePage('register')">
+                    Register
+                </a>
+            </p>
+
+        </section>
+
+        <!-- REGISTRATION -->
+        <section class="auth-card"
+                 ng-if="!loggedIn && page === 'register'">
+
+            <h2>Create Account</h2>
+
+            <form ng-submit="register()">
+
+                <label>Name</label>
+                <input type="text"
+                       ng-model="registerData.name"
+                       maxlength="100"
+                       required>
+
+                <label>Date of Birth</label>
+                <input type="date"
+                       ng-model="registerData.dateOfBirth"
+                       required>
+
+                <label>Designation</label>
+                <select ng-model="registerData.designation"
+                        required>
+                    <option value="">Select Role</option>
+                    <option value="Student">Student</option>
+                    <option value="Teacher">Teacher</option>
+                </select>
+
+                <label>Email</label>
+                <input type="email"
+                       ng-model="registerData.email"
+                       required>
+
+                <label>Password</label>
+                <input type="password"
+                       ng-model="registerData.password"
+                       minlength="8"
+                       required>
+
+                <button type="submit">Register</button>
+
+            </form>
+
+            <p>
+                Already registered?
+                <a href="" ng-click="changePage('login')">
+                    Login
+                </a>
+            </p>
+
+        </section>
+
+        <!-- DASHBOARD -->
+        <section ng-if="loggedIn">
+
+            <div class="dashboard-header">
+                <div>
+                    <h2>Welcome, {{user.name}}</h2>
+                    <p>{{user.role}} Dashboard</p>
+                </div>
+
+                <span class="badge">{{user.role}}</span>
+            </div>
+
+            <!-- TEACHER FORM -->
+            <div class="card" ng-if="user.role === 'Teacher'">
+
+                <h3>
+                    {{editing ? 'Update Student' : 'Add Student'}}
+                </h3>
+
+                <form ng-submit="saveStudent()">
+
+                    <div class="form-grid">
+
+                        <div>
+                            <label>Name</label>
+                            <input type="text"
+                                   ng-model="studentForm.name"
+                                   maxlength="100"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Date of Birth</label>
+                            <input type="date"
+                                   ng-model="studentForm.dateOfBirth"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Email</label>
+                            <input type="email"
+                                   ng-model="studentForm.email"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Department</label>
+                            <input type="text"
+                                   ng-model="studentForm.department"
+                                   maxlength="100"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Year of Study</label>
+                            <select ng-model="studentForm.yearOfStudy"
+                                    ng-options="year for year in years"
+                                    required>
+                                <option value="">Select Year</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="submit">
+                        {{editing ? 'Update Student' : 'Add Student'}}
+                    </button>
+
+                    <button type="button"
+                            class="secondary"
+                            ng-if="editing"
+                            ng-click="resetForm()">
+                        Cancel
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- STUDENT RECORDS -->
+            <div class="card">
+
+                <h3>Student Records ({{students.length}})</h3>
+
+                <p ng-if="user.role === 'Student'">
+                    You have read-only access.
+                </p>
+
+                <input type="text"
+                       class="search"
+                       ng-model="searchText"
+                       placeholder="Search students...">
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>DOB</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Year</th>
+                                <th ng-if="user.role === 'Teacher'">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr ng-repeat="student in students | filter:searchText">
+
+                                <td>{{student.studentId}}</td>
+                                <td>{{student.name}}</td>
+                                <td>{{student.dateOfBirth | date:'dd-MM-yyyy'}}</td>
+                                <td>{{student.email}}</td>
+                                <td>{{student.department}}</td>
+                                <td>{{student.yearOfStudy}}</td>
+
+                                <td ng-if="user.role === 'Teacher'">
+
+                                    <button class="edit"
+                                            ng-click="editStudent(student)">
+                                        Edit
+                                    </button>
+
+                                    <button class="delete"
+                                            ng-click="deleteStudent(student.studentId)">
+                                        Delete
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <p ng-if="students.length === 0">
+                        No student records available.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Student Management System | ADO.NET
+    </footer>
+
+</body>
+</html>
